@@ -1,17 +1,33 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.21)
 
-project(3D-programmering VERSION 0.1 LANGUAGES CXX)
+project(OpenGLinQt
+    VERSION 0.1
+    LANGUAGES CXX
+)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
+find_package(Qt6 REQUIRED COMPONENTS
+    Core
+    Gui
+    Widgets
+    OpenGL
+)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGL)
+qt_standard_project_setup()
 
-qt_add_executable(3D-programmering
+include(FetchContent)
+
+FetchContent_Declare(
+    glm
+    GIT_REPOSITORY https://github.com/g-truc/glm.git
+    GIT_TAG 1.0.3
+)
+
+FetchContent_MakeAvailable(glm)
+
+add_executable(${PROJECT_NAME}
     main.cpp
     logger.cpp
     logger.h
@@ -26,22 +42,18 @@ qt_add_executable(3D-programmering
     plainshader.vert
 )
 
-target_link_libraries(3D-programmering PRIVATE
-    Qt6::Core
-    Qt6::Gui
-    Qt6::Widgets
-    Qt6::OpenGL
+target_link_libraries(${PROJECT_NAME}
+    PRIVATE
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Widgets
+        Qt6::OpenGL
+        glm::glm
 )
 
-# Optional: standard GUI app properties (macOS bundle / Windows subsystem)
-set_target_properties(3D-programmering PROPERTIES
-    WIN32_EXECUTABLE TRUE
-    MACOSX_BUNDLE TRUE
-)
-
-add_custom_command(TARGET 3D-programmering POST_BUILD
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
     "${CMAKE_CURRENT_SOURCE_DIR}/plainshader.frag"
     "${CMAKE_CURRENT_SOURCE_DIR}/plainshader.vert"
-    "$<TARGET_FILE_DIR:3D-programmering>"
+    "$<TARGET_FILE_DIR:${PROJECT_NAME}>"
 )

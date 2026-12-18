@@ -1,12 +1,13 @@
 #include "renderwindow.h"
 #include <QTimer>
-#include <QMatrix4x4>
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QOpenGLDebugLogger>
 #include <QKeyEvent>
 #include <QStatusBar>
 #include <QDebug>
+#include <glm/gtc/matrix_transform.hpp> // for rotate
+#include <glm/gtc/type_ptr.hpp>         // for glm::value_ptr
 
 #include <string>
 
@@ -25,16 +26,12 @@ RenderWindow::RenderWindow(const QSurfaceFormat &format, MainWindow *mainWindow)
     mContext = new QOpenGLContext(this);
     //Give the context the wanted OpenGL format (v4.1 Core)
     mContext->setFormat(requestedFormat());
-    if (!mContext->create()) {
+    if (!mContext->create())
+    {
         delete mContext;
         mContext = nullptr;
         qDebug() << "Context could not be made - quitting this application";
     }
-
-    //This is the matrix used to transform (rotate) the triangle
-    //You could do without, but then you have to simplify the shader and shader setup
-    mMVPmatrix = new QMatrix4x4{};
-    mMVPmatrix->setToIdentity();    //1, 1, 1, 1 in the diagonal of the matrix
 
     //Make the gameloop timer:
     mRenderTimer = new QTimer(this);
@@ -173,10 +170,10 @@ void RenderWindow::render()
 
     //Since our shader uses a matrix and we rotate the triangle, we send the current matrix here
     //Must be here to update each frame - if static object, it could be set only once
-    glUniformMatrix4fv( mMatrixUniform, //the location of the matrix in the shader
-                        1,              //count
-                        GL_FALSE,       //transpose the matrix before sending it?
-                        mMVPmatrix->constData());   //the data of the matrix
+    glUniformMatrix4fv(mMatrixUniform,              // the location of the matrix in the shader
+                       1,                           // count
+                       GL_FALSE,                    // transpose the matrix before sending it?
+                       glm::value_ptr(mMVPmatrix)); // pointer to the first float
 
     //the actual draw call
     glDrawArrays(GL_TRIANGLES,      //draw mode
@@ -188,8 +185,11 @@ void RenderWindow::render()
     // and before swapBuffers(), else it will show the vsync time
     calculateFramerate();
 
+    // if in debug build == skip if in release
+#ifndef NDEBUG
     //using our expanded OpenGL debugger to check if everything is OK.
     checkForGLerrors();
+#endif
 
     //Qt require us to call this swapBuffers() -function.
     // swapInterval is 1 by default which means that swapBuffers() will (hopefully) block
@@ -197,9 +197,9 @@ void RenderWindow::render()
     mContext->swapBuffers(this);
 
     //just to make the triangle rotate - tweak this:
-    //                   degree, x,   y,   z -axis
+    //                                                    degree,              x,   y,   z -axis
     if(mRotate)
-        mMVPmatrix->rotate(2.f, 0.f, 1.0, 0.f);
+        mMVPmatrix = glm::rotate(mMVPmatrix, glm::radians(2.0f), glm::vec3(0.0f, 1.0f, 0.0f));
 }
 
 //This function is called from Qt when window is exposed (shown)

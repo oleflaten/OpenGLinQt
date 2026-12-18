@@ -5,6 +5,7 @@
 #include <QOpenGLFunctions_4_1_Core>
 #include <QTimer>
 #include <QElapsedTimer>
+#include <glm/glm.hpp>
 
 class QOpenGLContext;
 class Shader;
@@ -42,7 +43,7 @@ private:
     GLuint mVAO;                        //OpenGL reference to our VAO
     GLuint mVBO;                        //OpenGL reference to our VBO
 
-    QMatrix4x4 *mMVPmatrix{nullptr};         //The matrix with the transform for the object we draw
+    glm::mat4 mMVPmatrix{1};            //The matrix with the transform for the object we draw {1} == identity matrix
 
     QTimer *mRenderTimer{nullptr};           //timer that drives the gameloop
     QElapsedTimer mTimeStart;               //time variable that reads the calculated FPS
