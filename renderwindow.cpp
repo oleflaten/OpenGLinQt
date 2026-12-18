@@ -257,10 +257,8 @@ void RenderWindow::checkForGLerrors()
         const QList<QOpenGLDebugMessage> messages = mOpenGLDebugLogger->loggedMessages();
         for (const QOpenGLDebugMessage &message : messages)
         {
-            if (!(message.type() == message.OtherType)) // get rid of uninteresting "object ...
-                                                        // will use VIDEO memory as the source for
-                                                        // buffer object operations"
-                // valid error message:
+            // get rid of the uninteresting messages
+            if (message.type() != QOpenGLDebugMessage::OtherType)
                 mLogger->logText(message.message().toStdString(), LogType::REALERROR);
         }
     }
@@ -269,23 +267,44 @@ void RenderWindow::checkForGLerrors()
         GLenum err = GL_NO_ERROR;
         while((err = glGetError()) != GL_NO_ERROR)
         {
-            mLogger->logText("glGetError returns " + std::to_string(err), LogType::REALERROR);
-            switch (err) {
-            case 1280:
-                mLogger->logText("GL_INVALID_ENUM - Given when an enumeration parameter is not a "
-                                "legal enumeration for that function.");
+            std::string errorText;
+            switch (err)
+            {
+            case GL_INVALID_ENUM: // 1280
+                errorText = "GL_INVALID_ENUM (1280): An unrecognized or unsupported GL_* constant "
+                            "was passed to a function (e.g., typo in enum, or using an enum not "
+                            "available in OpenGL 4.1 Core on macOS).";
                 break;
-            case 1281:
-                mLogger->logText("GL_INVALID_VALUE - Given when a value parameter is not a legal "
-                                "value for that function.");
+
+            case GL_INVALID_VALUE: // 1281
+                errorText = "GL_INVALID_VALUE (1281): A numeric argument is out of range "
+                            "(e.g., negative size/width/height, invalid alignment, or a shader/buffer "
+                            "ID that was never generated).";
                 break;
-            case 1282:
-                mLogger->logText("GL_INVALID_OPERATION - Given when the set of state for a command "
-                                "is not legal for the parameters given to that command. "
-                                "It is also given for commands where combinations of parameters "
-                                "define what the legal parameters are.");
+
+            case GL_INVALID_OPERATION: // 1282
+                errorText = "GL_INVALID_OPERATION (1282): Command is illegal in the current GL state "
+                            "(common causes: no VAO/VBO bound before vertex attrib or draw call, "
+                            "setting a uniform while no shader program is active or wrong type, "
+                            "or calling a function before the context is current).";
+                break;
+
+            case GL_OUT_OF_MEMORY: // 1285
+                errorText = "GL_OUT_OF_MEMORY (1285): Not enough memory left to execute the command "
+                            "(check buffer/texture allocation sizes).";
+                break;
+
+            case GL_INVALID_FRAMEBUFFER_OPERATION: // 1286
+                errorText = "GL_INVALID_FRAMEBUFFER_OPERATION (1286): Trying to read from or render "
+                            "to an incomplete framebuffer (check attachments and status).";
+                break;
+
+            default:
+                errorText = "Unknown OpenGL error (" + std::to_string(err) + ").";
                 break;
             }
+
+            mLogger->logText(errorText, LogType::REALERROR);
         }
     }
 }
