@@ -155,9 +155,6 @@ void RenderWindow::init()
 void RenderWindow::render()
 {
     mTimeStart.restart(); //restart FPS clock
-    mContext->makeCurrent(this); //must be called every frame (every time mContext->swapBuffers is called)
-
-    initializeOpenGLFunctions();    //must call this every frame it seems...
 
     //clear the screen for each redraw
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -199,7 +196,7 @@ void RenderWindow::render()
     //just to make the triangle rotate - tweak this:
     //                                                    degree,              x,   y,   z -axis
     if(mRotate)
-        mMVPmatrix = glm::rotate(mMVPmatrix, glm::radians(2.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+        mMVPmatrix = glm::rotate(mMVPmatrix, glm::radians(1.0f), glm::vec3(0.0f, 1.0f, 0.0f));
 }
 
 //This function is called from Qt when window is exposed (shown)
