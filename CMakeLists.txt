@@ -38,8 +38,6 @@ add_executable(${PROJECT_NAME}
     renderwindow.h
     shader.cpp
     shader.h
-    plainshader.frag
-    plainshader.vert
 )
 
 target_link_libraries(${PROJECT_NAME}
@@ -51,9 +49,23 @@ target_link_libraries(${PROJECT_NAME}
         glm::glm
 )
 
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${CMAKE_CURRENT_SOURCE_DIR}/plainshader.frag"
-    "${CMAKE_CURRENT_SOURCE_DIR}/plainshader.vert"
-    "$<TARGET_FILE_DIR:${PROJECT_NAME}>"
+set(SHADER_FILES
+    plainshader.frag
+    plainshader.vert
+)
+
+set(COPY_COMMANDS "")
+foreach(SHADER ${SHADER_FILES})
+    list(APPEND COPY_COMMANDS
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/${SHADER}"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${SHADER}"
+    )
+endforeach()
+
+#This copies the shaders to where the .exe file is
+add_custom_target(ShaderFiles ALL
+    ${COPY_COMMANDS}
+    SOURCES ${SHADER_FILES}
+    COMMENT "Checking/copying shader files"
 )
