@@ -103,9 +103,8 @@ void RenderWindow::init()
     glClearColor(0.4f, 0.4f, 0.4f, 1.0f);    //gray color used in glClear GL_COLOR_BUFFER_BIT
 
     //Compile shaders:
-    //NB: hardcoded path to files! You have to change this if you change directories for the project.
-    //Qt makes a build-folder besides the project folder. That is why we go down one directory
-    // (out of the build-folder) and then up into the project folder.
+    // A part of CMakeLists.txt copies the shaders to were the .exe is, 
+    // so it finds it when running the program.
     mShaderProgram = new Shader("plainshader.vert", "plainshader.frag");
 
     //********************** Making the object to be drawn **********************
@@ -120,7 +119,7 @@ void RenderWindow::init()
     glGenBuffers( 1, &mVBO );
     glBindBuffer( GL_ARRAY_BUFFER, mVBO );
 
-    //this sends the vertex data to the GPU:
+    //set up the vertex data for the GPU:
     glBufferData( GL_ARRAY_BUFFER,      //what buffer type
                   sizeof( vertices ),   //how big buffer do we need
                   vertices,             //the actual vertices
