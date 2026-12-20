@@ -51,7 +51,7 @@ private:
     MainWindow *mMainWindow{nullptr};        //points back to MainWindow to be able to put info in StatusBar
 
     class QOpenGLDebugLogger *mOpenGLDebugLogger{nullptr};  //helper class to get some clean debug info from OpenGL
-    class Logger *mLogger{nullptr};         //logger - Output Log in the application
+    class Logger& mLogger;         //logger - Output Log in the application
 
     ///Helper function that uses QOpenGLDebugLogger or plain glGetError()
     void checkForGLerrors();

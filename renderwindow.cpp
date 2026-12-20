@@ -8,7 +8,6 @@
 #include <QDebug>
 #include <glm/gtc/matrix_transform.hpp> // for rotate
 #include <glm/gtc/type_ptr.hpp>         // for glm::value_ptr
-
 #include <string>
 
 #include "shader.h"
@@ -16,7 +15,7 @@
 #include "logger.h"
 
 RenderWindow::RenderWindow(const QSurfaceFormat &format, MainWindow *mainWindow)
-    : mContext(nullptr), mInitialized(false), mMainWindow(mainWindow)
+    : mContext(nullptr), mInitialized(false), mMainWindow(mainWindow), mLogger(Logger::getInstance())
 
 {
     //This is sent to QWindow:
@@ -56,10 +55,6 @@ static GLfloat vertices[] =
 // Sets up the general OpenGL stuff and the buffers needed to render a triangle
 void RenderWindow::init()
 {
-    //Get the instance of the utility Output logger
-    //Have to do this, else program will crash (or you have to put in nullptr tests...)
-    mLogger = Logger::getInstance();
-
     //Connect the gameloop timer to the render function:
     //This makes our render loop
     connect(mRenderTimer, SIGNAL(timeout()), this, SLOT(render()));
@@ -68,7 +63,7 @@ void RenderWindow::init()
     //The OpenGL context has to be set.
     //The context belongs to the instanse of this class!
     if (!mContext->makeCurrent(this)) {
-        mLogger->logText("makeCurrent() failed", LogType::REALERROR);
+        LOGE("makeCurrent() failed");
         return;
     }
 
@@ -83,12 +78,12 @@ void RenderWindow::init()
     //Print render version info (what GPU is used):
     //Nice to see if you use the Intel GPU or the dedicated GPU on your laptop
     // - can be deleted
-    mLogger->logText("The active GPU and API:", LogType::HIGHLIGHT);
+    LOGH("The active GPU and API:");
     std::string tempString;
     tempString += std::string("  Vendor: ") + std::string((char*)glGetString(GL_VENDOR)) + "\n" +
             std::string("  Renderer: ") + std::string((char*)glGetString(GL_RENDERER)) + "\n" +
             std::string("  Version: ") + std::string((char*)glGetString(GL_VERSION));
-    mLogger->logText(tempString);
+    LOG(tempString);
 
     //Start the Qt OpenGL debugger
     //Really helpfull when doing OpenGL
@@ -99,7 +94,7 @@ void RenderWindow::init()
 
     //general OpenGL stuff:
     glEnable(GL_DEPTH_TEST);            //enables depth sorting - must then use GL_DEPTH_BUFFER_BIT in glClear
-    //    glEnable(GL_CULL_FACE);       //draws only front side of models - usually what you want - test it out!
+    // glEnable(GL_CULL_FACE);       //draws only front side of models - usually what you want - test it out!
     glClearColor(0.4f, 0.4f, 0.4f, 1.0f);    //gray color used in glClear GL_COLOR_BUFFER_BIT
 
     //Compile shaders:
@@ -258,7 +253,7 @@ void RenderWindow::checkForGLerrors()
         {
             // get rid of the uninteresting messages
             if (message.type() != QOpenGLDebugMessage::OtherType)
-                mLogger->logText(message.message().toStdString(), LogType::REALERROR);
+                LOGE(message.message().toStdString());
         }
     }
     else
@@ -303,7 +298,7 @@ void RenderWindow::checkForGLerrors()
                 break;
             }
 
-            mLogger->logText(errorText, LogType::REALERROR);
+            LOGE(errorText);
         }
     }
 }
@@ -317,15 +312,14 @@ void RenderWindow::startOpenGLDebugger()
     {
         QSurfaceFormat format = temp->format();
         if (! format.testOption(QSurfaceFormat::DebugContext))
-            mLogger->logText("This system can not use QOpenGLDebugLogger, so we revert to glGetError()",
-                             LogType::HIGHLIGHT);
+            LOGW("This system can not use QOpenGLDebugLogger, so we revert to glGetError()");
 
         if(temp->hasExtension(QByteArrayLiteral("GL_KHR_debug")))
         {
-            mLogger->logText("This system can log extended OpenGL errors", LogType::HIGHLIGHT);
+            LOGH("This system can log extended OpenGL errors");
             mOpenGLDebugLogger = new QOpenGLDebugLogger(this);
             if (mOpenGLDebugLogger->initialize()) // initializes in the current context
-                mLogger->logText("Started Qt OpenGL debug logger");
+                LOG("Started Qt OpenGL debug logger");
         }
     }
 }
