@@ -45,7 +45,7 @@ private:
 
     MainWindow *mMainWindow{nullptr};        //points back to MainWindow to be able to put info in StatusBar
 
-    class Logger *mLogger{nullptr};         //logger - Output Log in the application
+    class Logger mLogger;         //logger - Output Log in the application
 };
 
 #endif // RENDERWINDOW_H

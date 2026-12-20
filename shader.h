@@ -27,7 +27,7 @@ private:
     GLuint mProgram;
 
     ///The logger - Output Log in the application
-    class Logger *mLogger{nullptr};
+    class Logger &mLogger;
 };
 
 #endif
