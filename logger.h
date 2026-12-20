@@ -118,7 +118,7 @@ private:
 
     bool mPrintToConsole{ true };
     bool mLogToFile{ true };
-    bool mDeleteLogFileAtStart{ true };
+    bool mDeleteLogFileAtStart{ false };
 
     // Single QFile instance used across the class
     QFile mLogFile{ QStringLiteral("../../Application.log") };
