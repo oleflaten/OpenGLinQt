@@ -72,12 +72,12 @@ Shader::Shader(const GLchar *vertexPath, const GLchar *fragmentPath)
                          " COMPILATION_FAILED\n" + infoLog, LogType::REALERROR);
     }
     // Shader Program linking
-    this->mProgram = glCreateProgram();
-    glAttachShader( this->mProgram, vertex );
-    glAttachShader( this->mProgram, fragment );
-    glLinkProgram( this->mProgram );
+    mProgram = glCreateProgram();
+    glAttachShader( mProgram, vertex );
+    glAttachShader( mProgram, fragment );
+    glLinkProgram( mProgram );
     // Print linking errors if any
-    glGetProgramiv( this->mProgram, GL_LINK_STATUS, &success );
+    glGetProgramiv( mProgram, GL_LINK_STATUS, &success );
 
     //making nice output name for printing:
     std::string shadername{vertexPath};
@@ -85,7 +85,7 @@ Shader::Shader(const GLchar *vertexPath, const GLchar *fragmentPath)
 
     if (!success)
     {
-        glGetProgramInfoLog( this->mProgram, 512, nullptr, infoLog );
+        glGetProgramInfoLog( mProgram, 512, nullptr, infoLog );
         mLogger->logText("ERROR::SHADER::PROGRAM::LINKING_FAILED\n" +
                           shadername +  "\n   " + infoLog, LogType::REALERROR);
     }
@@ -101,7 +101,7 @@ Shader::Shader(const GLchar *vertexPath, const GLchar *fragmentPath)
 
 void Shader::use()
 {
-    glUseProgram( this->mProgram );
+    glUseProgram( mProgram );
 }
 
 GLuint Shader::getProgram() const
