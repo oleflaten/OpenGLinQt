@@ -41,11 +41,11 @@ private:
     GLuint mVAO;                        //OpenGL reference to our VAO
     GLuint mVBO;                        //OpenGL reference to our VBO
 
-    QTimer *mRenderTimer{nullptr};           //timer that drives the gameloop
+    QTimer *mRenderTimer{nullptr};      //timer that drives the gameloop
 
-    MainWindow *mMainWindow{nullptr};        //points back to MainWindow to be able to put info in StatusBar
+    MainWindow *mMainWindow{nullptr};   //points back to MainWindow to be able to put info in StatusBar
 
-    class Logger mLogger;         //logger - Output Log in the application
+    class Logger &mLogger;              //logger - Output Log in the application
 };
 
 #endif // RENDERWINDOW_H
