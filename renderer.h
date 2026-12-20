@@ -1,5 +1,5 @@
-#ifndef RENDERWINDOW_H
-#define RENDERWINDOW_H
+#ifndef Renderer_H
+#define Renderer_H
 
 #include <QWindow>
 #include <QOpenGLFunctions_4_1_Core>
@@ -15,12 +15,12 @@ class MainWindow;
 // OpenGL surface.
 // We also inherit from QOpenGLFunctions, to get access to the OpenGL functions
 // This is the same as using "glad" and "glw" from general OpenGL tutorials
-class RenderWindow : public QWindow, protected QOpenGLFunctions_4_1_Core
+class Renderer : public QWindow, protected QOpenGLFunctions_4_1_Core
 {
     Q_OBJECT
 public:
-    RenderWindow(const QSurfaceFormat &format, MainWindow *mainWindow);
-    ~RenderWindow() override;
+    Renderer(const QSurfaceFormat &format, MainWindow *mainWindow);
+    ~Renderer() override;
 
     QOpenGLContext *context() { return mContext; }
 
@@ -74,4 +74,4 @@ protected:
     //    void wheelEvent(QWheelEvent *event) override{}
 };
 
-#endif // RENDERWINDOW_H
+#endif // Renderer_H

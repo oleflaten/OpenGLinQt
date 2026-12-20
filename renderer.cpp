@@ -1,4 +1,4 @@
-#include "renderwindow.h"
+#include "renderer.h"
 #include <QTimer>
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
@@ -14,7 +14,7 @@
 #include "mainwindow.h"
 #include "logger.h"
 
-RenderWindow::RenderWindow(const QSurfaceFormat &format, MainWindow *mainWindow)
+Renderer::Renderer(const QSurfaceFormat &format, MainWindow *mainWindow)
     : mContext(nullptr), mInitialized(false), mMainWindow(mainWindow), mLogger(Logger::getInstance())
 
 {
@@ -36,7 +36,7 @@ RenderWindow::RenderWindow(const QSurfaceFormat &format, MainWindow *mainWindow)
     mRenderTimer = new QTimer(this);
 }
 
-RenderWindow::~RenderWindow()
+Renderer::~Renderer()
 {
     //cleans up the GPU memory
     glDeleteVertexArrays( 1, &mVAO );
@@ -53,7 +53,7 @@ static GLfloat vertices[] =
 };
 
 // Sets up the general OpenGL stuff and the buffers needed to render a triangle
-void RenderWindow::init()
+void Renderer::init()
 {
     //Connect the gameloop timer to the render function:
     //This makes our render loop
@@ -146,7 +146,7 @@ void RenderWindow::init()
 }
 
 // Called each frame - doing the rendering!!!
-void RenderWindow::render()
+void Renderer::render()
 {
     mTimeStart.restart(); //restart FPS clock
 
@@ -196,7 +196,7 @@ void RenderWindow::render()
 //This function is called from Qt when window is exposed (shown)
 // and when it is resized
 //exposeEvent is a overridden function from QWindow that we inherit from
-void RenderWindow::exposeEvent(QExposeEvent *)
+void Renderer::exposeEvent(QExposeEvent *)
 {
     //if not already initialized - run init() function - happens on program start up
     if (!mInitialized)
@@ -223,7 +223,7 @@ void RenderWindow::exposeEvent(QExposeEvent *)
 // and check the time right after it is finished (done in the render function)
 //This will approximate what framerate we COULD have.
 //The actual frame rate on your monitor is limited by the vsync and is probably 60Hz
-void RenderWindow::calculateFramerate()
+void Renderer::calculateFramerate()
 {
     long nsecElapsed = mTimeStart.nsecsElapsed();
     static int frameCount{0};                       //counting actual frames for a quick "timer" for the statusbar
@@ -244,7 +244,7 @@ void RenderWindow::calculateFramerate()
 
 //Uses QOpenGLDebugLogger if this is present
 //Reverts to glGetError() if not
-void RenderWindow::checkForGLerrors()
+void Renderer::checkForGLerrors()
 {
     if(mOpenGLDebugLogger)  //if our machine got this class to work
     {
@@ -305,7 +305,7 @@ void RenderWindow::checkForGLerrors()
 
 //Tries to start the extended OpenGL debugger that comes with Qt
 //Usually works on Windows machines, but not on Mac...
-void RenderWindow::startOpenGLDebugger()
+void Renderer::startOpenGLDebugger()
 {
     QOpenGLContext * temp = this->context();
     if (temp)
@@ -325,8 +325,8 @@ void RenderWindow::startOpenGLDebugger()
 }
 
 //Event sent from Qt when program receives a keyPress
-// NB - see renderwindow.h for signatures on keyRelease and mouse input
-void RenderWindow::keyPressEvent(QKeyEvent *event)
+// NB - see Renderer.h for signatures on keyRelease and mouse input
+void Renderer::keyPressEvent(QKeyEvent *event)
 {
     if (event->key() == Qt::Key_Escape)
     {
