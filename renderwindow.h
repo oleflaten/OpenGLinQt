@@ -26,8 +26,6 @@ public:
 
     void exposeEvent(QExposeEvent *) override;  //gets called when app is shown and resized
 
-    bool mRotate{true};     //Check if triangle should rotate
-
 private slots:
     void render();          //the actual render - function
 
@@ -43,35 +41,11 @@ private:
     GLuint mVAO;                        //OpenGL reference to our VAO
     GLuint mVBO;                        //OpenGL reference to our VBO
 
-    glm::mat4 mMVPmatrix{1};            //The matrix with the transform for the object we draw {1} == identity matrix
-
     QTimer *mRenderTimer{nullptr};           //timer that drives the gameloop
-    QElapsedTimer mTimeStart;               //time variable that reads the calculated FPS
 
     MainWindow *mMainWindow{nullptr};        //points back to MainWindow to be able to put info in StatusBar
 
-    class QOpenGLDebugLogger *mOpenGLDebugLogger{nullptr};  //helper class to get some clean debug info from OpenGL
     class Logger *mLogger{nullptr};         //logger - Output Log in the application
-
-    ///Helper function that uses QOpenGLDebugLogger or plain glGetError()
-    void checkForGLerrors();
-
-    void calculateFramerate();          //as name says
-
-    ///Starts QOpenGLDebugLogger if possible
-    void startOpenGLDebugger();
-
-protected:
-    //The QWindow that we inherit from have these functions to capture
-    // - mouse and keyboard.
-    // Uncomment to use (you also have to make the definitions of
-    // these functions in the cpp-file to use them of course!)
-    //
-    //    void mousePressEvent(QMouseEvent *event) override{}
-    //    void mouseMoveEvent(QMouseEvent *event) override{}
-    void keyPressEvent(QKeyEvent *event) override;              //the only one we use now
-    //    void keyReleaseEvent(QKeyEvent *event) override{}
-    //    void wheelEvent(QWheelEvent *event) override{}
 };
 
 #endif // RENDERWINDOW_H
