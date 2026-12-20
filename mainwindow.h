@@ -4,7 +4,7 @@
 #include <QMainWindow>
 
 class QWidget;
-class RenderWindow;
+class Renderer;
 
 namespace Ui {
 class MainWindow;
@@ -29,8 +29,8 @@ private:
     void init();
 
     Ui::MainWindow *ui{nullptr};                //the GUI of the app
-    QWidget *mRenderWindowContainer{nullptr};   //Qt container for the RenderWindow
-    RenderWindow *mRenderWindow{nullptr};       //The class that actually renders OpenGL
+    QWidget *mRendererContainer{nullptr};   //Qt container for the Renderer
+    Renderer *mRenderer{nullptr};       //The class that actually renders OpenGL
 
     //Logger class uses private ui pointer from this class
     friend class Logger;

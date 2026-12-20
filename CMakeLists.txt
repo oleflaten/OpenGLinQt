@@ -34,8 +34,8 @@ add_executable(${PROJECT_NAME}
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
-    renderwindow.cpp
-    renderwindow.h
+    renderer.cpp
+    renderer.h
     shader.cpp
     shader.h
 )

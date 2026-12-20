@@ -87,7 +87,7 @@ Shader::Shader(const GLchar *vertexPath, const GLchar *fragmentPath) : mLogger(L
     }
     else
     {
-       LOG("GLSL shader " + shadername + " was successfully compiled");
+       LOG("GLSL shader \"" + shadername + "\" was successfully compiled");
     }
     // Delete the shaders as they're linked into our program now and no longer needed
     // The shader program is now on the GPU and we reference it by using the mProgram variable
