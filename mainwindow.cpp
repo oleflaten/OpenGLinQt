@@ -72,7 +72,9 @@ void MainWindow::init()
     mRendererContainer->setFocus();
 
     //feed in MainWindow to the logger - has to be done, else logger will crash program
-    Logger::getInstance().setMainWindow(this);;
+    Logger::getInstance().setMainWindow(this);
+
+    statusBar()->showMessage(" StatusBar!!! " );
 }
 
 //Example of a slot called from the button on the top of the program.
