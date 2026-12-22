@@ -64,7 +64,7 @@ Shader::Shader(const GLchar *vertexPath, const GLchar *fragmentPath) : mLogger(L
     if ( !success )
     {
         glGetShaderInfoLog( fragment, 512, nullptr, infoLog );
-        LOGE("ERROR SHADER VERTEX " + std::string(fragmentPath) +
+        LOGE("ERROR SHADER FRAGMENT " + std::string(fragmentPath) +
                          " COMPILATION_FAILED\n" + infoLog);
     }
     // Shader Program linking
